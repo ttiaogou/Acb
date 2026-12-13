@@ -1,3 +1,64 @@
+flowchart TD
+    UI["用户 / UI / 悬浮窗"] --> APP["App 唯一进程宿主（含四大主业务注册）"]
+    APP --> RT["公共运行层 runtime（调度 / 根租约 / 授权边界）"]
+
+    subgraph B["主业务层（持有根租约）"]
+      PM["私聊"]
+      RG["收到的招呼"]
+      DB["动态浏览"]
+      NB["附近浏览"]
+    end
+
+    RT -->|调度与根租约| B
+
+    subgraph T["公共事务层（子事务自治执行，结果归还直接父事务）"]
+      CT["会话访问"]
+      PT["资料访问"]
+      PD["个人动态"]
+      DT["动态详情"]
+      MT["消息事务"]
+      NAV["公共导航（含跨根导航提案）"]
+      CT --> PT
+      CT --> MT
+      PT --> PD
+      PD --> DT
+    end
+
+    PM --> CT
+    RG --> CT
+    DB --> DT
+    NB --> PT
+    T -.->|结果逐级归还直接父事务| B
+
+    subgraph C["独立公共能力（按需调用，不直连底层通道）"]
+      READ["阅读算法"]
+      PARSE["消息解析"]
+      INPUT["文字输入"]
+      AI["AI 生成"]
+      DATA["会话数据"]
+      OCR["OCR 主程序"]
+    end
+
+    B & T --> C
+    OCR --> IPC["OCR IPC 合同"] --> PL["独立 OCR 插件 APK"]
+
+    B & T & INPUT -->|语义动作与导航提案| RT
+
+    RT --> AC["无障碍统一入口"]
+    RT --> G["手势唯一物理通道"]
+    AC & G --> OS["Android 平台 / 目标应用"]
+
+    AC -.->|窗口、节点、事件事实| RT
+    G -.->|真实回执及物理排空| RT
+
+    RT -.->|运行与事务事实汇总| APP
+    AC -.->|平台事实| APP
+    APP -.->|统一提交责任源事实| OBS["独立观测系统（不回授操作权）"]
+    OBS -.->|宿主注入的独立只读取证| AC
+
+
+
+
 # Acb Visual Inspector V2.1 — Node Visualization
 
 基于原仓库 `https://github.com/ttiaogou/Acb` 的节点采集思路和已交付文件整理的独立 Android Studio 工程。当前版本聚焦于无障碍节点可视化，不包含 AI 回复或消息发送功能。
